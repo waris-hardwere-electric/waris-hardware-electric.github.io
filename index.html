@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Waris Hardware and Electric</title>
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6fa;color:#111}
+header{background:#0B1930;padding:16px;display:flex;gap:12px;align-items:center}
+.logo{width:52px;height:52px;background:#FFD400;border-radius:12px 12px 26px 26px;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:#0B1930}
+h1{margin:0;color:#FFD400;font-size:30px}
+header p{margin:2px 0 0;color:#fff}
+.bar{padding:10px;display:flex;gap:8px;flex-wrap:wrap}
+button,select,input{padding:10px;font-size:15px;border-radius:8px;border:1px solid #bbb}
+button{background:#FFD400;border:0;font-weight:bold}
+.red{background:#e24b4a;color:#fff}
+.chips{padding:0 10px;display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:#fff;border:1px solid #ccc;padding:8px 12px;border-radius:20px;cursor:pointer;font-size:14px}
+.chip.on{background:#0B1930;color:#FFD400}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px}
+.card{background:#fff;border-radius:12px;padding:8px;font-size:13px}
+.card img,.ph{width:100%;height:100px;object-fit:cover;border-radius:8px;background:#ddd;display:block}
+.ok{background:#dff3e4;color:#116b2f;padding:2px 8px;border-radius:10px;font-size:11px}
+#form{display:none;padding:10px;background:#fff;margin:10px;border-radius:12px}
+#form input,#form select{width:100%;margin:4px 0;box-sizing:border-box}
+footer{background:#0B1930;color:#fff;padding:16px;margin-top:10px;font-size:14px}
+footer a{color:#FFD400;margin-right:12px}
+</style></head><body>
+<header><div class="logo">W</div><div><h1>WARIS</h1><p>Hardware and Electric</p><small style="color:#aab">Tilouthu, Rohtas, Bihar</small></div></header>
+<div class="bar"><input id="q" placeholder="Search item, brand, model" style="flex:1"><button onclick="toggleAdmin()">Shopkeeper</button></div>
+<div class="bar" id="adminbar" style="display:none"><button onclick="showForm()">+ Add item</button><button onclick="addCat()">+ Category</button><button class="red" onclick="delBrand()">Delete brand</button></div>
+<div id="form">
+<b id="ftitle">Add item</b>
+<input id="f_name" placeholder="Item name (required)">
+<select id="f_cat"></select>
+<input id="f_brand" placeholder="Brand">
+<input id="f_model" placeholder="Model number">
+<input id="f_size" placeholder="Size, watt, litre, mm, color">
+<input id="f_photo" type="file" accept="image/*" capture="environment">
+<button onclick="saveItem()">Save</button> <button onclick="hideForm()">Cancel</button>
+</div>
+<div class="chips" id="chips"></div>
+<div class="grid" id="grid"></div>
+<footer><b>Waris Hardware and Electric</b><br>Tilouthu, Rohtas, Bihar<br><br>
+<a href="tel:+917562930696">Call</a><a href="https://wa.me/917562930696">WhatsApp</a><a href="https://maps.app.goo.gl/qRWdYWecrPxfb2g57">Map</a></footer>
+<script>
+var PASS="waris123";
+var $=function(i){return document.getElementById(i)};
+var CATS=JSON.parse(localStorage.getItem("cats")||"null")||["Electrical","Electronics","Tools and power tools","Plumbing","Sanitary","Paint","Hardware","Other"];
+var items=JSON.parse(localStorage.getItem("items")||"null")||[
+{id:1,name:"LED bulb",cat:"Electrical",brand:"Havells",model:"",size:"9 W",img:""},
+{id:2,name:"Ceiling fan",cat:"Electronics",brand:"Havells",model:"",size:"1200 mm",img:""},
+{id:3,name:"Wall paint",cat:"Paint",brand:"Asian Paints",model:"",size:"1 L",img:""},
+{id:4,name:"Bolt",cat:"Hardware",brand:"",model:"",size:"10 mm",img:""}];
+var cur="All",admin=false,editId=null,photo="";
+function store(){localStorage.setItem("items",JSON.stringify(items));localStorage.setItem("cats",JSON.stringify(CATS))}
+function esc(s){var d=document.createElement("div");d.textContent=s||"";return d.innerHTML}
+function chips(){var h='<span class="chip'+(cur=="All"?" on":"")+'" onclick="setCat(\'All\')">All items</span>';
+CATS.forEach(function(c,i){h+='<span class="chip'+(cur==c?" on":"")+'" onclick="setCat('+i+')">'+esc(c)+'</span>'});
+$("chips").innerHTML=h;$("f_cat").innerHTML=CATS.map(function(c){return "<option>"+esc(c)+"</option>"}).join("")}
+function setCat(i){cur=(i=="All")?"All":CATS[i];chips();draw()}
+function draw(){var q=$("q").value.toLowerCase(),h="";
+items.forEach(function(it){
+if(cur!="All"&&it.cat!=cur)return;
+if(q&&(it.name+it.brand+it.model).toLowerCase().indexOf(q)<0)return;
+h+='<div class="card">'+(it.img?'<img src="'+it.img+'" alt="">':'<div class="ph"></div>')+'<b>'+esc(it.name)+'</b><br>'+esc(it.brand)+' '+esc(it.model)+'<br>'+esc(it.size)+'<br><span class="ok">Available</span>'+(admin?'<br><button onclick="edit('+it.id+')">Edit</button> <button class="red" onclick="del('+it.id+')">Delete</button>':'')+'</div>'});
+$("grid").innerHTML=h||"<p>No items</p>"}
+function toggleAdmin(){if(admin){admin=false}else{if(prompt("Password")!==PASS){alert("Wrong password");return}admin=true}
+$("adminbar").style.display=admin?"flex":"none";draw()}
+function showForm(){editId=null;photo="";$("ftitle").textContent="Add item";["f_name","f_brand","f_model","f_size","f_photo"].forEach(function(i){$(i).value=""});$("form").style.display="block";$("form").scrollIntoView()}
+function hideForm(){$("form").style.display="none"}
+function edit(id){items.forEach(function(it){if(it.id==id){editId=id;photo="";$("ftitle").textContent="Edit item";$("f_name").value=it.name;$("f_cat").value=it.cat;$("f_brand").value=it.brand;$("f_model").value=it.model;$("f_size").value=it.size;$("f_photo").value="";$("form").style.display="block";$("form").scrollIntoView()}})}
+function del(id){if(confirm("Remove this item?")){items=items.filter(function(it){return it.id!=id});store();draw()}}
+function delBrand(){var b=prompt("Brand name to delete");if(!b)return;if(confirm("Remove all "+b+" items?")){items=items.filter(function(it){return it.brand.toLowerCase()!=b.toLowerCase()});store();draw()}}
+function addCat(){var c=prompt("New category name");if(c){CATS.splice(CATS.length-1,0,c);store();chips()}}
+$("f_photo").onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(ev){var im=new Image();im.onload=function(){var c=document.createElement("canvas"),s=Math.min(1,400/im.width);c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);photo=c.toDataURL("image/jpeg",0.7)};im.src=ev.target.result};r.readAsDataURL(f)};
+function saveItem(){var n=$("f_name").value.trim();if(!n){alert("Enter item name");return}
+var o={name:n,cat:$("f_cat").value,brand:$("f_brand").value,model:$("f_model").value,size:$("f_size").value,img:photo};
+if(editId){items.forEach(function(it){if(it.id==editId){if(!photo)o.img=it.img;o.id=it.id;Object.assign(it,o)}})}else{o.id=Date.now();items.unshift(o)}
+store();hideForm();draw()}
+$("q").oninput=draw;chips();draw();
+</script></body></html>
